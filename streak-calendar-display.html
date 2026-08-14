@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>60-Day Challenge — Mandarin Zest</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --paper:#FFF9F2;
+  --paper-warm:#FBE9DC;
+  --orange:#F37A48;
+  --orange-deep:#D9622F;
+  --green:#228B22;
+  --ink:#2B1B12;
+  --ink-soft:#5B4636;
+  --locked:rgba(43,27,18,0.06);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Work Sans', sans-serif;
+  background:transparent;
+  color:var(--ink);
+  padding:20px;
+}
+.card{
+  max-width:600px;
+  margin:0 auto;
+  background:var(--paper);
+  border:1.5px solid rgba(43,27,18,0.1);
+  border-radius:22px;
+  padding:28px 26px 22px;
+}
+.mono{font-family:'IBM Plex Mono', monospace;}
+
+.top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:18px;flex-wrap:wrap;gap:12px;
+}
+.top h1{
+  font-family:'Fraunces', serif;font-weight:600;font-size:1.35rem;
+}
+.top .sub{
+  color:var(--ink-soft);font-size:0.85rem;margin-top:4px;
+}
+.stat{text-align:right;}
+.stat .num{
+  font-family:'IBM Plex Mono', monospace;font-weight:600;font-size:1.6rem;color:var(--orange-deep);
+  line-height:1;
+}
+.stat .label{
+  font-size:0.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;margin-top:4px;
+}
+
+.grid60{
+  display:grid;
+  grid-template-columns:repeat(10, 1fr);
+  gap:6px;
+  margin-bottom:16px;
+}
+.cell{
+  aspect-ratio:1;
+  border-radius:6px;
+  background:var(--locked);
+  opacity:0;
+  animation:pop .35s ease forwards;
+}
+.cell.done{background:var(--orange);}
+.cell.today{outline:2px solid var(--green);outline-offset:1px;}
+@keyframes pop{
+  from{opacity:0;transform:scale(.6);}
+  to{opacity:1;transform:scale(1);}
+}
+
+.legend{
+  display:flex;gap:16px;flex-wrap:wrap;
+  font-size:0.78rem;color:var(--ink-soft);
+  border-top:1.5px solid rgba(43,27,18,0.1);
+  padding-top:14px;
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.swatch{width:11px;height:11px;border-radius:3px;display:inline-block;}
+.sw-locked{background:var(--locked);}
+.sw-done{background:var(--orange);}
+.sw-today{background:var(--paper);border:2px solid var(--green);}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="top">
+    <div>
+      <h1>60-Day Challenge</h1>
+      <div class="sub mono" id="dateRange">Sept 1 – Oct 30</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="dayNum">–</div>
+      <div class="label" id="dayLabel">days to go</div>
+    </div>
+  </div>
+
+  <div class="grid60" id="grid"></div>
+
+  <div class="legend">
+    <span><i class="swatch sw-done"></i>Days passed</span>
+    <span><i class="swatch sw-today"></i>Today</span>
+    <span><i class="swatch sw-locked"></i>Still to come</span>
+  </div>
+</div>
+
+<script>
+const START_DATE = new Date('2026-09-01T00:00:00');
+const TOTAL_DAYS = 60;
+
+function isoDate(d){ return d.toISOString().slice(0,10); }
+
+const grid = document.getElementById('grid');
+const today = new Date();
+today.setHours(0,0,0,0);
+const todayStr = isoDate(today);
+const startStr = isoDate(START_DATE);
+const endDate = new Date(START_DATE);
+endDate.setDate(endDate.getDate() + TOTAL_DAYS - 1);
+const endStr = isoDate(endDate);
+
+for(let i=0;i<TOTAL_DAYS;i++){
+  const d = new Date(START_DATE);
+  d.setDate(d.getDate() + i);
+  const iso = isoDate(d);
+
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.style.animationDelay = (i*8)+'ms';
+
+  if(iso < todayStr) cell.classList.add('done');
+  if(iso === todayStr) cell.classList.add('today');
+
+  grid.appendChild(cell);
+}
+
+// Header stat: days until start / day number / days since end
+const dayNum = document.getElementById('dayNum');
+const dayLabel = document.getElementById('dayLabel');
+
+if(todayStr < startStr){
+  const diff = Math.round((START_DATE - today) / 86400000);
+  dayNum.textContent = diff;
+  dayLabel.textContent = diff === 1 ? 'day to go' : 'days to go';
+} else if(todayStr > endStr){
+  dayNum.textContent = '60/60';
+  dayLabel.textContent = 'challenge complete';
+} else {
+  const dayOfChallenge = Math.round((today - START_DATE) / 86400000) + 1;
+  dayNum.textContent = dayOfChallenge;
+  dayLabel.textContent = 'of 60 days';
+}
+</script>
+
+</body>
+</html>
